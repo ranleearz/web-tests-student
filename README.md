@@ -14,7 +14,7 @@
 | [Практика по архитектуре](docs/02-architecture.md) | **Для ознакомления — следующее занятие** | После изучения ООП и архитектуры перенести первый тест на Page Object и добавить два сценария | Три независимых теста, включая вход через API с фикстурой |
 | [Лабораторная работа](docs/03-laboratory.md) | **Для ознакомления — после блока практик** | Проверить создание объявлений и избранное, реализовать подготовку и очистку данных | 10 UI-тестов: 5 на публикацию объявления и 5 на избранное |
 
-Каталоги pages, helpers, configs и fixtures создавайте по мере выполнения соответствующих заданий. Для первой практики достаточно tests/empty-login.spec.js.
+Каталоги pages, helpers, configs и fixtures созданы в практике по архитектуре. Первый тест пустой формы перенесён из tests/empty-login.spec.js в [tests/practice/login.spec.js](tests/practice/login.spec.js).
 
 ## Подготовка
 
@@ -52,13 +52,11 @@ npm test -- --ui
 npm run report
 ```
 
-В исходном tests/empty-login.spec.js оставлен throw с сообщением TODO. До реализации сценария запуск завершится этой ошибкой. Замените заготовку своим тестом и удалите throw.
-
 При падении Playwright сохраняет screenshot и trace в test-results. В HTML-отчёте можно открыть trace; локально его также можно посмотреть командой `npx playwright show-trace`, указав путь к trace.zip. Результаты запусков и данные сессии исключены из Git.
 
 ## Первая практика
 
-В [tests/empty-login.spec.js](tests/empty-login.spec.js) реализуйте **один test()**:
+Тест первой практики выполнялся в tests/empty-login.spec.js. После практики по архитектуре он перенесён в [tests/practice/login.spec.js](tests/practice/login.spec.js) («Пустая форма»). Сценарий **одного test()**:
 
 1. Откройте главную страницу.
 2. Откройте форму входа.
@@ -66,6 +64,42 @@ npm run report
 4. Проверьте сообщения **«Email обязателен»** и **«Пароль обязателен»**.
 
 Все пять TODO относятся к одному тесту. Локаторы найдите самостоятельно в DevTools. Подробности и критерии готовности — в [задании первой практики](docs/01-first-test.md).
+
+## Практика по архитектуре
+
+Тесты лежат в [tests/practice/login.spec.js](tests/practice/login.spec.js) и разделены на Arrange, Act и Assert:
+
+- **Пустая форма** — гостевая `page`: отправка пустой формы входа, проверка «Email обязателен» и «Пароль обязателен».
+- **Вход через API** — фикстура `authedPage`: профиль открывается через меню пользователя, проверяется email из `E2E_USER_EMAIL`.
+- **Регистрация** (★) — гостевая `page`: переход из формы входа к регистрации, создание пользователя с уникальным email, проверка этого email в профиле.
+
+### Модули
+
+| Модуль | Назначение |
+| --- | --- |
+| [pages/basePage.js](pages/basePage.js) | Хранит `page` текущего теста и открывает переданный путь |
+| [pages/mainPage.js](pages/mainPage.js) | Главная: открытие страницы, формы входа и профиля через меню пользователя |
+| [pages/loginPopupPage.js](pages/loginPopupPage.js) | Попап входа: кнопка отправки, ошибки email и пароля, переход к регистрации |
+| [pages/registrationPage.js](pages/registrationPage.js) | Форма регистрации: заполнение и отправка |
+| [pages/profilePage.js](pages/profilePage.js) | Профиль: заголовок и email пользователя |
+| [helpers/auth.js](helpers/auth.js) | `login()` — вход через `POST /api/v1/auth/login`; `applyAuthToLocalStorage()` — запись сессии в localStorage |
+| [fixtures/auth.fixture.js](fixtures/auth.fixture.js) | Фикстура `authedPage` — авторизованная страница |
+| [configs/environment.js](configs/environment.js) | Чтение `.env`, `baseURL` и `loadCredentials()` |
+
+### Настройка
+
+Скопируйте `.env.example` в `.env` и заполните `E2E_USER_EMAIL` и `E2E_USER_PASSWORD` данными учебного аккаунта Testboard. Без `.env` гостевые тесты по-прежнему запускаются, а тест «Вход через API» сообщит, каких переменных не хватает.
+
+### Запуск
+
+```bash
+npm test -- tests/practice
+npm test -- tests/practice -g "Пустая форма"
+npm test -- tests/practice -g "Вход через API"
+npm test -- tests/practice -g "Регистрация"
+npm test -- tests/practice --repeat-each=3
+npm run report
+```
 
 ## Сохранение работы
 
