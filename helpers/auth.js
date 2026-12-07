@@ -1,11 +1,22 @@
 export async function login(request, credentials) {
-  const res = await request.post('/api/v1/auth/login', {
-    data: credentials,
-  });
-  if (!res.ok()) {
-    throw new Error('Ошибка входа: ' + res.status());
+  let lastError;
+
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const res = await request.post('/api/v1/auth/login', {
+        data: credentials,
+      });
+      if (!res.ok()) {
+        throw new Error('Ошибка входа: ' + res.status());
+      }
+      return res.json();
+    } catch (error) {
+      lastError = error;
+      if (attempt === 3 || String(error.message).startsWith('Ошибка входа:')) throw error;
+    }
   }
-  return res.json();
+
+  throw lastError;
 }
 
 export async function applyAuthToLocalStorage(page, auth) {
