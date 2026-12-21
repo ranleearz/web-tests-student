@@ -20,8 +20,12 @@ export class CreateAdvertisementPage extends BasePage {
   }
 
   async open() {
-    await super.open('/advertisements/create');
+    await this.openDirect();
     await this.form.waitFor();
+  }
+
+  async openDirect() {
+    await super.open('/advertisements/create');
   }
 
   async fill({ title, description, price, quantity, photoPath } = {}) {
@@ -40,5 +44,16 @@ export class CreateAdvertisementPage extends BasePage {
 
   async submit() {
     await this.submitButton.click();
+  }
+
+  async submitAndReadCreated() {
+    const createdResponse = this.page.waitForResponse((response) => {
+      const request = response.request();
+      return request.method() === 'POST'
+        && new URL(response.url()).pathname === '/api/v1/advertisement'
+        && response.ok();
+    });
+    await this.submit();
+    return (await createdResponse).json();
   }
 }

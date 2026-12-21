@@ -14,6 +14,11 @@ export class FavoritesPage extends BasePage {
     await this.heading.waitFor();
   }
 
+  async reload() {
+    await this.page.reload();
+    await this.heading.waitFor();
+  }
+
   async search(query) {
     await this.searchInput.fill(query);
   }
@@ -38,5 +43,9 @@ export class FavoritesPage extends BasePage {
 
   favoriteButton(card) {
     return card.locator('[data-marker="favorite-button"]');
+  }
+
+  async toggleFavorite(card) {
+    await this.favoriteButton(card).click();
   }
 }

@@ -78,4 +78,12 @@ export class MainPage extends BasePage {
   favoriteButton(card) {
     return card.locator('[data-marker="favorite-button"]');
   }
+
+  async openCard(card) {
+    await this.cardLink(card).click();
+  }
+
+  async toggleFavorite(card) {
+    await this.favoriteButton(card).click();
+  }
 }
